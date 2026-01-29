@@ -13,12 +13,10 @@ contract DeployAndUpgradeTest is StdCheats, Test {
     DeployBox public deployBox;
     UpgradeBox public upgradeBox;
     address public OWNER = address(1);
-    address public proxy;
 
     function setUp() public {
         deployBox = new DeployBox();
         upgradeBox = new UpgradeBox();
-        proxy = deployBox.run();
     }
 
     function testBoxWorks() public {
@@ -35,14 +33,19 @@ contract DeployAndUpgradeTest is StdCheats, Test {
     }
 
     function testUpgradeWorks() public {
+        address proxyAddress = deployBox.deployBox();
+
         BoxV2 box2 = new BoxV2();
 
-        upgradeBox.upgradeBox(proxy, address(box2));
+        vm.prank(BoxV1(proxyAddress).owner());
+        BoxV1(proxyAddress).transferOwnership(msg.sender);
+
+        address proxy = upgradeBox.upgradeBox(proxyAddress, address(box2));
 
         uint256 expectedValue = 2;
         assertEq(expectedValue, BoxV2(proxy).version());
 
-        BoxV2(proxy).setValue(7);
-        assertEq(7, BoxV2(proxy).getValue());
+        BoxV2(proxy).setValue(expectedValue);
+        assertEq(expectedValue, BoxV2(proxy).getValue());
     }
 }
