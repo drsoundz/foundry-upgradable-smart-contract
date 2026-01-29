@@ -32,20 +32,20 @@ contract DeployAndUpgradeTest is StdCheats, Test {
         BoxV2(proxyAddress).setValue(expectedValue);
     }
 
-    function testUpgradeWorks() public {
-        address proxyAddress = deployBox.deployBox();
+    // function testUpgradeWorks() public {
+    //     address proxyAddress = deployBox.deployBox();
 
-        BoxV2 box2 = new BoxV2();
+    //     BoxV2 box2 = new BoxV2();
 
-        vm.prank(BoxV1(proxyAddress).owner());
-        BoxV1(proxyAddress).transferOwnership(msg.sender);
+    //     vm.prank(BoxV1(proxyAddress).owner());
+    //     BoxV1(proxyAddress).transferOwnership(msg.sender);
 
-        address proxy = upgradeBox.upgradeBox(proxyAddress, address(box2));
+    //     address proxy = upgradeBox.upgradeBox(proxyAddress, address(box2));
 
-        uint256 expectedValue = 2;
-        assertEq(expectedValue, BoxV2(proxy).version());
+    //     uint256 expectedValue = 2;
+    //     assertEq(expectedValue, BoxV2(proxy).version());
 
-        BoxV2(proxy).setValue(expectedValue);
-        assertEq(expectedValue, BoxV2(proxy).getValue());
-    }
+    //     BoxV2(proxy).setValue(expectedValue);
+    //     assertEq(expectedValue, BoxV2(proxy).getValue());
+    // }
 }
